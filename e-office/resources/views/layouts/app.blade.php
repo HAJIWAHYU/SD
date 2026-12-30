@@ -90,6 +90,136 @@
                                 Manajemen Bidang
                             </a>
                         </li>
+
+                        <li>
+                            <a href="{{ route('kode-arsip.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('kode-arsip.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('kode-arsip.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                </svg>
+                                Kode Arsip
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('settings.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('settings.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                Pengaturan
+                            </a>
+                        </li>
+                    @endif
+
+                    @if(in_array(auth()->user()->role, ['arsiparis_umum', 'arsiparis_bidang', 'ajudan', 'pimpinan'], true))
+                        <li>
+                            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('dashboard') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
+                                </svg>
+                                Dashboard
+                            </a>
+                        </li>
+                    @endif
+
+                    @php
+                        $suratMasukBadge = 0;
+                        $disposisiBadge = 0;
+                        $currentUser = auth()->user();
+                        if ($currentUser->role === 'ajudan') {
+                            $suratMasukBadge = \App\Models\SuratMasuk::where('status', 'menunggu_verifikasi_ajudan')->count()
+                                + \App\Models\SuratMasuk::where('status', 'sudah_didisposisi')
+                                    ->whereHas('disposisis', fn ($q) => $q->whereNull('parent_id')->whereNull('dikembalikan_ke_admin_at'))
+                                    ->count();
+                        } elseif ($currentUser->role === 'pimpinan') {
+                            $suratMasukBadge = \App\Models\SuratMasuk::where('status', 'menunggu_disposisi')->count();
+                        } elseif ($currentUser->role === 'arsiparis_umum') {
+                            $suratMasukBadge = \App\Models\SuratMasuk::where('status', 'sudah_didisposisi')
+                                ->whereNull('diteruskan_unit_at')
+                                ->whereHas('disposisis', fn ($q) => $q->whereNull('parent_id')->whereNotNull('dikembalikan_ke_admin_at'))
+                                ->count();
+                        }
+
+                        if ($currentUser->isKabid()) {
+                            $disposisiBadge = \App\Models\DisposisiPenerima::where('status', 'menunggu_terima')
+                                ->where(function ($q) use ($currentUser) {
+                                    $q->where('user_id', $currentUser->id)
+                                        ->orWhere(function ($qb) use ($currentUser) {
+                                            $qb->where('bidang_id', $currentUser->bidang_id)
+                                                ->whereNull('user_id')
+                                                ->whereHas('disposisi.suratMasuk', fn ($qs) => $qs->whereNotNull('diteruskan_unit_at'));
+                                        });
+                                })->count();
+                        } elseif ($currentUser->isKasi() || $currentUser->isStaff()) {
+                            $disposisiBadge = \App\Models\DisposisiPenerima::where('user_id', $currentUser->id)
+                                ->where('status', 'menunggu_terima')
+                                ->count();
+                        }
+
+                        $suratKeluarBadge = match ($currentUser->role) {
+                            'arsiparis_umum' => \App\Models\SuratKeluar::where('status', 'menunggu_penomoran')->count(),
+                            'kabid' => \App\Models\SuratKeluar::where('status', 'menunggu_ttd_kabid')->where('bidang_id', $currentUser->bidang_id)->count(),
+                            'ajudan' => \App\Models\SuratKeluar::where('status', 'menunggu_verifikasi_ajudan')->count(),
+                            'pimpinan' => \App\Models\SuratKeluar::where('status', 'menunggu_ttd_pimpinan')->count(),
+                            'arsiparis_bidang' => \App\Models\SuratKeluar::where('bidang_id', $currentUser->bidang_id)->whereIn('status', ['menunggu_upload_final', 'ditandatangani', 'revisi'])->count(),
+                            default => 0,
+                        };
+                    @endphp
+                    <li>
+                        <a href="{{ route('surat-masuk.index') }}" class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('surat-masuk.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                            <span class="flex items-center gap-3">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('surat-masuk.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                                </svg>
+                                Surat Masuk
+                            </span>
+                            @if($suratMasukBadge > 0)
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">
+                                    {{ $suratMasukBadge }}
+                                </span>
+                            @endif
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('disposisi.index') }}" class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('disposisi.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                            <span class="flex items-center gap-3">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('disposisi.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                </svg>
+                                Disposisi
+                            </span>
+                            @if($disposisiBadge > 0)
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">
+                                    {{ $disposisiBadge }}
+                                </span>
+                            @endif
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('surat-keluar.index') }}" class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('surat-keluar.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                            <span class="flex items-center gap-3">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('surat-keluar.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                                Surat Keluar
+                            </span>
+                            @if($suratKeluarBadge > 0)
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-600 text-white">
+                                    {{ $suratKeluarBadge }}
+                                </span>
+                            @endif
+                        </a>
+                    </li>
+
+                    @if(in_array(auth()->user()->role, ['admin', 'arsiparis_umum', 'ajudan', 'pimpinan'], true))
+                        <li>
+                            <a href="{{ route('laporan.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('laporan.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('laporan.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Laporan Agenda
+                            </a>
+                        </li>
                     @endif
 
                     @if(auth()->user()->role == 'kabid' || auth()->user()->role == 'kasi')
@@ -101,14 +231,6 @@
                                 {{ auth()->user()->role == 'kasi' ? 'Dashboard Kasi' : 'Dashboard Kabid' }}
                             </a>
                         </li>
-                        <li>
-                            <a href="{{ route('surat.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('surat.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
-                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('surat.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                                </svg>
-                                Surat & Disposisi
-                            </a>
-                        </li>
                     @endif
 
                     @if(auth()->user()->role == 'staff')
@@ -118,14 +240,6 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
                                 </svg>
                                 Dashboard Staff
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('surat.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold transition-all duration-200 {{ request()->routeIs('surat.*') ? 'bg-indigo-50 text-indigo-600' : 'hover:bg-slate-50 hover:text-slate-800 text-slate-500' }}">
-                                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('surat.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                                </svg>
-                                Surat & Disposisi
                             </a>
                         </li>
                     @endif
@@ -176,15 +290,7 @@
                                 {{ auth()->user()->name }}
                             </h4>
                             <p class="text-[9px] text-slate-450 uppercase tracking-wider font-semibold mt-0.5">
-                                @if(auth()->user()->role === 'admin')
-                                    Administrator
-                                @elseif(auth()->user()->role === 'kabid')
-                                    {{ auth()->user()->bidang->nama_bidang ?? 'Kepala Bidang' }}
-                                @elseif(auth()->user()->role === 'kasi')
-                                    {{ auth()->user()->bidang->nama_bidang ?? 'Kepala Seksi' }} (Kasi)
-                                @else
-                                    {{ auth()->user()->bidang->nama_bidang ?? 'Staff' }}
-                                @endif
+                                {{ auth()->user()->role_label }}@if(auth()->user()->bidang) — {{ auth()->user()->bidang->nama_bidang }}@endif
                             </p>
                         </div>
                         <div class="w-8 h-8 rounded-full overflow-hidden border border-slate-200/80 bg-slate-50 flex items-center justify-center">

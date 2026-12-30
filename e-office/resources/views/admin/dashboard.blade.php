@@ -103,26 +103,27 @@
                 <div class="space-y-4">
                     <div class="p-3 bg-emerald-50 rounded-xl w-fit border border-emerald-100/50">
                         <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l8-5.333a2 2 0 012.22 0l8 5.333A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Total Surat</p>
+                        <p class="text-sm font-medium text-slate-500 uppercase tracking-wider">Kode Arsip</p>
                         <h3 class="text-3xl font-extrabold text-slate-800 mt-1 group-hover:text-emerald-600 transition-colors">
-                            0
+                            {{ $totalKodeArsip }}
                         </h3>
                     </div>
                 </div>
                 <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                    Arsip
+                    Klasifikasi
                 </span>
             </div>
 
             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Dokumen surat e-office</span>
-                <span class="text-xs font-semibold text-slate-400 flex items-center gap-1">
-                    Belum Tersedia
-                </span>
+                <span class="text-xs text-slate-400">Masuk: {{ $totalSuratMasuk }} • Keluar: {{ $totalSuratKeluar }}</span>
+                <a href="{{ route('kode-arsip.index') }}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 flex items-center gap-1 transition-all group-hover:translate-x-0.5">
+                    Kelola Kode
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </a>
             </div>
         </div>
     </div>

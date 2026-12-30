@@ -40,10 +40,15 @@
         </div>
     </div>
 
-    <!-- Alert Success -->
+    <!-- Alert -->
     @if(session('success'))
         <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-600 font-semibold">
             {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 font-semibold">
+            {{ session('error') }}
         </div>
     @endif
 
@@ -79,23 +84,21 @@
                             </td>
                             <td class="py-3.5 px-4 text-slate-500 font-medium">{{ $u->email }}</td>
                             <td class="py-3.5 px-4">
-                                @if($u->role == 'admin')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">
-                                        Admin
-                                    </span>
-                                @elseif($u->role == 'kabid')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700">
-                                        Kepala Bidang
-                                    </span>
-                                @elseif($u->role == 'kasi')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700">
-                                        Kepala Seksi
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
-                                        Staff
-                                    </span>
-                                @endif
+                                @php
+                                    $roleBadges = [
+                                        'admin' => 'bg-indigo-50 text-indigo-700',
+                                        'pimpinan' => 'bg-slate-800 text-white',
+                                        'ajudan' => 'bg-sky-50 text-sky-700',
+                                        'arsiparis_umum' => 'bg-cyan-50 text-cyan-700',
+                                        'kabid' => 'bg-purple-50 text-purple-700',
+                                        'arsiparis_bidang' => 'bg-teal-50 text-teal-700',
+                                        'kasi' => 'bg-amber-50 text-amber-700',
+                                        'staff' => 'bg-emerald-50 text-emerald-700',
+                                    ];
+                                @endphp
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold {{ $roleBadges[$u->role] ?? 'bg-slate-100 text-slate-700' }}">
+                                    {{ $u->role_label }}
+                                </span>
                             </td>
                             <td class="py-3.5 px-4 font-medium text-slate-650">
                                 {{ $u->bidang->nama_bidang ?? '-' }}

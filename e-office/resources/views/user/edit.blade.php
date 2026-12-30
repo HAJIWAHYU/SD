@@ -60,10 +60,9 @@
                             Peran (Role)
                         </label>
                         <select id="role" name="role" required class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
-                            <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>Admin</option>
-                            <option value="kabid" {{ old('role', $user->role) == 'kabid' ? 'selected' : '' }}>Kepala Bidang (KABID)</option>
-                            <option value="kasi" {{ old('role', $user->role) == 'kasi' ? 'selected' : '' }}>Kepala Seksi (KASI)</option>
-                            <option value="staff" {{ old('role', $user->role) == 'staff' ? 'selected' : '' }}>Staff</option>
+                            @foreach($roles as $value => $label)
+                                <option value="{{ $value }}" {{ old('role', $user->role) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
                         </select>
                         @error('role')
                             <p class="text-xs text-rose-500 mt-1 font-semibold">{{ $message }}</p>

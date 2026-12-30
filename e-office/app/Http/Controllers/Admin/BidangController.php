@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Bidang;
+use Illuminate\Http\Request;
 
 class BidangController extends Controller
 {
     public function index()
     {
-        $bidangs = Bidang::all();
+        $bidangs = Bidang::withCount('users')
+            ->orderByDesc('is_tujuan_disposisi')
+            ->orderBy('nama_bidang')
+            ->get();
+
         return view('bidang.index', compact('bidangs'));
     }
 
@@ -21,38 +25,57 @@ class BidangController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_bidang' => 'required'
+        $validated = $request->validate([
+            'nama_bidang' => 'required|string|max:255|unique:bidangs,nama_bidang',
+            'kode_singkat' => 'nullable|string|max:20',
+            'is_tujuan_disposisi' => 'nullable|boolean',
         ]);
 
-        Bidang::create($request->all());
+        Bidang::create([
+            'nama_bidang' => $validated['nama_bidang'],
+            'kode_singkat' => $validated['kode_singkat'] ? strtoupper($validated['kode_singkat']) : null,
+            'is_tujuan_disposisi' => $request->boolean('is_tujuan_disposisi'),
+        ]);
 
-        return redirect()->route('bidang.index')->with('success','Data berhasil ditambah');
+        return redirect()->route('bidang.index')->with('success', 'Data bidang berhasil ditambah.');
     }
 
     public function edit($id)
     {
         $bidang = Bidang::findOrFail($id);
+
         return view('bidang.edit', compact('bidang'));
     }
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'nama_bidang' => 'required'
+        $bidang = Bidang::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_bidang' => 'required|string|max:255|unique:bidangs,nama_bidang,' . $bidang->id,
+            'kode_singkat' => 'nullable|string|max:20',
+            'is_tujuan_disposisi' => 'nullable|boolean',
         ]);
 
-        $bidang = Bidang::findOrFail($id);
-        $bidang->update($request->all());
+        $bidang->update([
+            'nama_bidang' => $validated['nama_bidang'],
+            'kode_singkat' => $validated['kode_singkat'] ? strtoupper($validated['kode_singkat']) : null,
+            'is_tujuan_disposisi' => $request->boolean('is_tujuan_disposisi'),
+        ]);
 
-        return redirect()->route('bidang.index')->with('success','Data berhasil diupdate');
+        return redirect()->route('bidang.index')->with('success', 'Data bidang berhasil diupdate.');
     }
 
     public function destroy($id)
     {
         $bidang = Bidang::findOrFail($id);
+
+        if ($bidang->suratKeluars()->exists()) {
+            return redirect()->route('bidang.index')->with('error', 'Bidang tidak dapat dihapus karena sudah terhubung dengan data Surat Keluar.');
+        }
+
         $bidang->delete();
 
-        return redirect()->route('bidang.index')->with('success','Data berhasil dihapus');
+        return redirect()->route('bidang.index')->with('success', 'Data bidang berhasil dihapus.');
     }
 }
